@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMPLE PDF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #2d3436;
+            --accent-color: #0984e3;
+            --support-color: #e84393;
+            --bg-color: #f5f6fa;
+            --text-color: #2d3436;
+            --sub-text: #636e72;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 90%;
+            max-width: 650px;
+            height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-weight: 300;
+            letter-spacing: 4px;
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.6rem;
+            text-transform: uppercase;
+        }
+
+        .description {
+            color: var(--sub-text);
+            font-size: 0.9rem;
+            margin-top: 5px;
+            font-weight: 400;
+        }
+
+        textarea {
+            flex-grow: 1;
+            width: 100%;
+            padding: 1.2rem;
+            border: 1px solid #dfe6e9;
+            border-radius: 12px;
+            resize: none;
+            font-size: 1rem;
+            line-height: 1.6;
+            outline: none;
+            box-sizing: border-box;
+            background-color: #fff;
+            white-space: pre-wrap; 
+            font-family: inherit;
+        }
+
+        textarea:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(9, 132, 227, 0.1);
+        }
+
+        .actions {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            width: 100%;
+            max-width: 350px;
+            border: none;
+            padding: 1rem;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-share {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 4px 12px rgba(9, 132, 227, 0.2);
+        }
+
+        .btn-support {
+            background-color: transparent;
+            color: var(--support-color);
+            border: 2px solid var(--support-color);
+        }
+
+        .btn-support:hover {
+            background-color: var(--support-color);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #dfe6e9;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>SIMPLE PDF</h1>
+            <div class="description">Cole seu texto, gere seu PDF e compartilhe em segundos.</div>
+        </header>
+        
+        <textarea id="textContent" placeholder="Cole seu texto aqui sem limites..."></textarea>
+        
+        <div class="actions">
+            <button class="btn btn-share" onclick="generatePDF()">
+                Compartilhar PDF
+            </button>
+            
+            <a href="https://mpago.la/2DQcVfh" target="_blank" class="btn btn-support">
+                ❤️ Apoiar Projeto
+            </a>
+        </div>
+    </div>
+
+    <script>
+        async function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const text = document.getElementById('textContent').value;
+
+            if (!text.trim()) {
+                alert("O campo está vazio. Cole um texto primeiro!");
+                return;
+            }
+
+            const margin = 20;
+            const pageWidth = doc.internal.pageSize.getWidth() - (margin * 2);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(11);
+            
+            const splitText = doc.splitTextToSize(text, pageWidth);
+            
+            let y = 20;
+            for (let i = 0; i < splitText.length; i++) {
+                if (y > 280) {
+                    doc.addPage();
+                    y = 20;
+                }
+                doc.text(splitText[i], margin, y);
+                y += 7;
+            }
+
+            const pdfBlob = doc.output('blob');
+            const file = new File([pdfBlob], "documento_simple.pdf", { type: "application/pdf" });
+
+            if (navigator.share && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Meu PDF',
+                        text: 'Gerado via SIMPLE PDF'
+                    });
+                } catch (err) {
+                    doc.save("documento_simple.pdf");
+                }
+            } else {
+                doc.save("documento_simple.pdf");
+            }
+        }
+    </script>
+</body>
+</html>
